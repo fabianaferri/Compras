@@ -1,0 +1,15 @@
+{
+  "cadastroValido": {
+    "name": "Teste Automatizado",
+    "emailPrefixo": "automacao",
+    "emailDominio": "compras.com",
+    "password": "123456"
+  },
+  "cadastroSemCampos": {},
+  "cadastroDuplicado": {
+    "name": "Usuário Duplicado",
+    "password": "123456"
+  },
+  "loginSemCampos": {},
+  "senhaIncorreta": "senha-incorreta"
+}

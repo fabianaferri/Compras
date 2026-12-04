@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>JSON Schema — Compras</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: relatório de teste para QA, denso e ordenado
+   IDEA súmula de resultados: cada operação × status code é uma partida com seu resultado
+   PICTURE matriz de cobertura: operações nas linhas, status codes nas colunas, um chip por resultado
+   COLOUR faixa céu #4fb3e8, fundo branco, tinta #10223a, laranja #ff7a1a para o que pede atenção
+   TYPE Outfit 600 nos títulos + Inter no texto, JetBrains Mono só nos blocos de código
+   LAYOUT faixa com conclusão e quatro números no topo, matriz em largura total abaixo; no celular números 2×2 e matriz rola */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0b1726);--ink:light-dark(#10223a,#e6eef7);--sky:light-dark(#4fb3e8,#14324f);--skyink:light-dark(#0b1a2c,#e6eef7);--mute:light-dark(#4a5b70,#9fb1c6);--rule:light-dark(#dbe3ec,#22344a);--panel:light-dark(#f3f8fc,#102036);--ok:light-dark(#1f8a5b,#4cc38a);--okbg:light-dark(#e3f4ec,#123426);--warn:light-dark(#c45500,#ff9a4d);--warnbg:light-dark(#fff0e4,#3a230f);--bad:light-dark(#c8102e,#ff6b7f);--badbg:light-dark(#fde7ea,#3d1219);--na:light-dark(#6b7a8c,#8293a8);--nabg:light-dark(#eef1f5,#1a283a);--code:light-dark(#f6f8fb,#0e1c2f)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Outfit,Inter,sans-serif;font-weight:600;letter-spacing:-.02em;line-height:1.1;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,4.4vw,48px);max-width:24ch}
+h2{font-size:clamp(24px,3vw,32px);margin-bottom:14px}
+h3{font-size:20px}
+.band{padding-block:clamp(28px,4vw,56px);padding-left:max(5vw,16px);padding-right:max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.top{background:var(--sky);color:var(--skyink)}
+.meta{font-size:15px;margin-top:12px;max-width:80ch}
+.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(9em,1fr));gap:12px;margin-top:26px}
+.fg{background:color-mix(in srgb,var(--bg) 88%,transparent);color:var(--ink);border-radius:10px;padding:14px 16px}
+.fg b{display:block;font:600 clamp(30px,4vw,40px)/1 Outfit,sans-serif;white-space:nowrap}
+.fg span{font-size:14px;color:var(--mute)}
+.fg.att b{color:var(--warn)}
+.fg.bad b{color:var(--bad)}
+nav.scroll{display:flex;gap:6px 18px;overflow-x:auto;padding:12px max(5vw,16px);border-bottom:1px solid var(--rule);background:var(--bg);font-size:15px}
+nav.scroll a{flex:none;color:var(--ink);text-decoration:none;padding:10px 0;font-weight:500}
+nav.scroll a:hover{color:var(--warn)}
+@media(min-width:900px){nav.scroll{position:sticky;top:0;z-index:5}}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%}
+.mx{min-width:560px;font-size:15px}
+.mx th,.mx td{border-bottom:1px solid var(--rule);padding:8px 6px;text-align:center}
+.mx th{font-weight:600;color:var(--mute);font-size:14px}
+.mx th:first-child,.mx td:first-child{text-align:left;white-space:nowrap}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:60px;height:34px;padding:0 8px;border-radius:6px;font-weight:600;font-size:14px;text-decoration:none;white-space:nowrap}
+.chip.ok{background:var(--okbg);color:var(--ok)}
+.chip.wn{background:var(--warnbg);color:var(--warn)}
+.chip.bad{background:var(--badbg);color:var(--bad)}
+.chip.na{background:var(--nabg);color:var(--na);border:1px dashed var(--na)}
+a:focus-visible,summary:focus-visible,button:focus-visible{outline:3px solid var(--warn);outline-offset:2px}
+.legend{display:flex;flex-wrap:wrap;gap:8px 20px;margin-top:14px;font-size:14px;color:var(--mute)}
+.legend span{display:inline-flex;align-items:center;gap:8px}
+.legend i{width:16px;height:16px;border-radius:4px;display:inline-block}
+.find{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px 28px}
+.find article{border-top:2px solid var(--ink);padding-top:12px}
+.find article.hot{border-top-color:var(--warn)}
+.find p{margin:8px 0 0}
+.find .cs{color:var(--mute);font-size:14px;margin-top:6px}
+.ct{font-size:15px}
+.ct th,.ct td{border-bottom:1px solid var(--rule);padding:8px 6px;text-align:left;vertical-align:top}
+.ct th{color:var(--mute);font-weight:600;font-size:14px}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:16px}
+.tools button{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:8px;border:1px solid var(--rule);background:var(--panel);color:var(--ink);cursor:pointer}
+.tools button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+details.case{border-top:1px solid var(--rule)}
+details.case:last-of-type{border-bottom:1px solid var(--rule)}
+details.case summary{display:grid;grid-template-columns:4.5em minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 4px;cursor:pointer;list-style:none;min-height:56px}
+details.case summary::-webkit-details-marker{display:none}
+details.case summary .id{font-weight:600}
+details.case summary .ds{color:var(--mute);font-size:14px;display:block}
+details.case[open] summary{background:var(--panel)}
+.body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;padding:16px 4px 24px}
+.body .full{grid-column:1/-1}
+.blk h4{margin:0 0 6px;font:600 15px Inter,sans-serif;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.blk h4 button{font:500 13px Inter,sans-serif;border:1px solid var(--rule);background:transparent;color:var(--mute);border-radius:6px;padding:4px 10px;cursor:pointer;min-height:32px}
+.blk p{margin:0}
+pre{margin:0;background:var(--code);border:1px solid var(--rule);border-radius:8px;padding:12px;font:13px/1.5 "JetBrains Mono",ui-monospace,monospace;overflow-x:auto;max-height:420px}
+code{font-family:"JetBrains Mono",ui-monospace,monospace;overflow-wrap:anywhere}
+.issues{margin:0;padding-left:20px}
+.issues li{margin-bottom:4px}
+.issues .e{color:var(--bad)}
+.issues .w{color:var(--warn)}
+.foot{color:var(--mute);font-size:14px;border-top:1px solid var(--rule)}
+@media(max-width:720px){.find{grid-template-columns:minmax(0,1fr)}.body{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){details.case summary{grid-template-columns:3.6em minmax(0,1fr)}details.case summary .chip{grid-column:2;justify-self:start}}
+@media(prefers-reduced-motion:no-preference){.chip{transition:transform .15s}.chip:hover{transform:translateY(-2px)}}
+</style>
+</head>
+<body>
+<header class="band top">
+  <div class="wrap">
+    <h1 id="titulo">Relatório de conformidade com o JSON Schema</h1>
+    <p class="meta" id="meta"></p>
+    <div class="figs" id="figs"></div>
+  </div>
+</header>
+<nav class="scroll" aria-label="Seções">
+  <a href="#cobertura">Cobertura</a><a href="#achados">Possíveis erros</a><a href="#contrato">Análise do contrato</a><a href="#casos">Casos de teste</a>
+</nav>
+<main>
+  <section class="band" id="cobertura">
+    <div class="wrap">
+      <h2>Cobertura: operação × status code</h2>
+      <div class="scroll"><table class="mx" id="mx"></table></div>
+      <div class="legend">
+        <span><i style="background:var(--okbg);border:1px solid var(--ok)"></i>Conforme</span>
+        <span><i style="background:var(--warnbg);border:1px solid var(--warn)"></i>Conforme, com aviso</span>
+        <span><i style="background:var(--badbg);border:1px solid var(--bad)"></i>Não conforme</span>
+        <span><i style="background:var(--nabg);border:1px dashed var(--na)"></i>Não executado</span>
+        <span>Clique num resultado para abrir o caso.</span>
+      </div>
+    </div>
+  </section>
+  <section class="band" id="achados" style="background:var(--panel)">
+    <div class="wrap">
+      <h2>Possíveis erros identificados</h2>
+      <div class="find" id="find"></div>
+    </div>
+  </section>
+  <section class="band" id="contrato">
+    <div class="wrap">
+      <h2>Análise do contrato (Swagger)</h2>
+      <p style="margin:0 0 12px;color:var(--mute)">Schemas de resposta que deixam a validação mais fraca do que deveria.</p>
+      <div class="scroll"><table class="ct" id="ct"></table></div>
+    </div>
+  </section>
+  <section class="band" id="casos" style="padding-top:0">
+    <div class="wrap">
+      <h2>Casos de teste</h2>
+      <p style="margin:0 0 14px;color:var(--mute)">Cada caso mostra a requisição enviada, o JSON Schema esperado, o JSON recebido e os possíveis erros. Tokens e senhas aparecem mascarados.</p>
+      <div class="tools" role="group" aria-label="Filtro">
+        <button type="button" id="f-all" aria-pressed="true" data-f="all">Todos</button>
+        <button type="button" id="f-bad" aria-pressed="false" data-f="bad">Não conformes</button>
+        <button type="button" id="f-wn" aria-pressed="false" data-f="wn">Com aviso</button>
+        <button type="button" id="f-ok" aria-pressed="false" data-f="ok">Sem aviso</button>
+        <button type="button" id="f-open" aria-pressed="false" data-f="open">Abrir todos</button>
+      </div>
+      <div id="cases"></div>
+    </div>
+  </section>
+</main>
+<footer class="band foot"><div class="wrap" id="foot"></div></footer>
+<script>
+{
+const D = {"meta":{"funcionalidade":"Compras","api":"API de Compras","versaoApi":"1.0.0","especificacao":"OpenAPI 3.0.3","swagger":"C:/Users/fabif/OneDrive/Documentos/Cursos/teste de api com ia - julio de lima/Compras/docs/swagger.json","url":"http://localhost:3000","executadoEm":"2026-12-04T01:04:49.493Z"},"resultados":[{"id":"CT01","op":"GET /health","expectedStatus":200,"description":"API saudável","request":{"method":"GET","url":"http://localhost:3000/health","headers":{}},"schema":{"type":"object","properties":{"status":{"type":"string","enum":["UP","DOWN"]},"timestamp":{"type":"string","format":"date-time"},"startedAt":{"type":"string","format":"date-time"},"uptimeSeconds":{"type":"integer"},"checks":{"type":"object","properties":{"database":{"type":"object","properties":{"status":{"type":"string"},"users":{"type":"integer"},"products":{"type":"integer"},"purchases":{"type":"integer"}}},"memory":{"type":"object","properties":{"rssMB":{"type":"number"},"heapUsedMB":{"type":"number"}}}}}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":{"status":"UP","timestamp":"2026-12-04T01:04:49.208Z","startedAt":"2026-12-03T23:08:19.810Z","uptimeSeconds":6991,"checks":{"database":{"status":"UP","users":4,"products":7,"purchases":3},"memory":{"rssMB":44.59,"heapUsedMB":10.04}}},"ms":4},"errors":[],"warnings":[],"passed":true},{"id":"CT02","op":"POST /users/register","expectedStatus":201,"description":"Cadastro com dados válidos (e-mail único)","request":{"method":"POST","url":"http://localhost:3000/users/register","headers":{"Content-Type":"application/json"},"body":{"name":"Teste Schema","email":"schema.1796346289078@compras.com","password":"***"}},"schema":{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"},"email":{"type":"string"},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":201,"contentType":"application/json; charset=utf-8","body":{"id":5,"name":"Teste Schema","email":"schema.1796346289078@compras.com","createdAt":"2026-12-04T01:04:49.283Z"},"ms":73},"errors":[],"warnings":[],"passed":true},{"id":"CT03","op":"POST /users/register","expectedStatus":400,"description":"Cadastro sem campos obrigatórios","request":{"method":"POST","url":"http://localhost:3000/users/register","headers":{"Content-Type":"application/json"},"body":{}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"Dados inválidos","requestId":"f328aff7-d195-4e59-8afd-10ae1980d80b","details":["name é obrigatório e deve ter ao menos 2 caracteres","email é obrigatório e deve ser válido","password é obrigatório e deve ter ao menos 6 caracteres"]},"ms":3},"errors":[],"warnings":[],"passed":true},{"id":"CT04","op":"POST /users/register","expectedStatus":409,"description":"Cadastro com e-mail já existente (julio@compras.com)","request":{"method":"POST","url":"http://localhost:3000/users/register","headers":{"Content-Type":"application/json"},"body":{"name":"Julio Duplicado","email":"julio@compras.com","password":"***"}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":409,"contentType":"application/json; charset=utf-8","body":{"error":"Email já cadastrado","requestId":"caadee53-9eeb-42fe-9b8c-cbbd3fba609a"},"ms":4},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT05","op":"POST /users/login","expectedStatus":200,"description":"Login com credenciais válidas (Julio)","request":{"method":"POST","url":"http://localhost:3000/users/login","headers":{"Content-Type":"application/json"},"body":{"email":"julio@compras.com","password":"***"}},"schema":{"type":"object","properties":{"token":{"type":"string"},"tokenType":{"type":"string"},"expiresIn":{"type":"string"},"user":{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"},"email":{"type":"string"},"createdAt":{"type":"string","format":"date-time"}}}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":{"token":"eyJhbGciOiJI...(omitido)","tokenType":"Bearer","expiresIn":"1h","user":{"id":1,"name":"Julio de Lima","email":"julio@compras.com","createdAt":"2026-12-03T23:08:20.395Z"}},"ms":69},"errors":[],"warnings":[],"passed":true},{"id":"CT06","op":"POST /users/login","expectedStatus":400,"description":"Login sem campos obrigatórios","request":{"method":"POST","url":"http://localhost:3000/users/login","headers":{"Content-Type":"application/json"},"body":{}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"Dados inválidos","requestId":"9a8e25bc-4872-4c9a-a853-bdd3fa5fcdc7","details":["email é obrigatório","password é obrigatório"]},"ms":2},"errors":[],"warnings":[],"passed":true},{"id":"CT07","op":"POST /users/login","expectedStatus":401,"description":"Login com senha incorreta","request":{"method":"POST","url":"http://localhost:3000/users/login","headers":{"Content-Type":"application/json"},"body":{"email":"julio@compras.com","password":"***"}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"Email ou senha inválidos","requestId":"d08491b0-3fc5-45ad-a658-08e3c4fec5fb"},"ms":78},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT08","op":"GET /users/me","expectedStatus":200,"description":"Dados do usuário autenticado","request":{"method":"GET","url":"http://localhost:3000/users/me","headers":{"Authorization":"Bearer \u003ctoken>"}},"schema":{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"},"email":{"type":"string"},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":{"id":1,"name":"Julio de Lima","email":"julio@compras.com","createdAt":"2026-12-03T23:08:20.395Z"},"ms":3},"errors":[],"warnings":[],"passed":true},{"id":"CT09","op":"GET /users/me","expectedStatus":401,"description":"Sem cabeçalho Authorization","request":{"method":"GET","url":"http://localhost:3000/users/me","headers":{}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"Token de autenticação não informado","requestId":"389c187a-b3f3-42dc-96dc-03388a4ff904"},"ms":2},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT10","op":"GET /products","expectedStatus":200,"description":"Lista de produtos","request":{"method":"GET","url":"http://localhost:3000/products","headers":{"Authorization":"Bearer \u003ctoken>"}},"schema":{"type":"array","items":{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"},"description":{"type":"string"},"price":{"type":"number"},"stock":{"type":"integer"},"createdAt":{"type":"string","format":"date-time"}}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":[{"id":1,"name":"Arroz Integral 1kg","description":"Pacote de arroz integral tipo 1","price":8.99,"stock":98,"createdAt":"2026-12-03T23:08:20.530Z"},{"id":2,"name":"Feijão Carioca 1kg","description":"Pacote de feijão carioca tipo 1","price":7.49,"stock":77,"createdAt":"2026-12-03T23:08:20.531Z"},{"id":3,"name":"Café Torrado 500g","description":"Café torrado e moído tradicional","price":18.9,"stock":49,"createdAt":"2026-12-03T23:08:20.531Z"},{"id":4,"name":"Leite Integral 1L","description":"Caixa de leite integral UHT","price":5.29,"stock":114,"createdAt":"2026-12-03T23:08:20.531Z"},{"id":5,"name":"Azeite Extra Virgem 500ml","description":"Azeite de oliva extra virgem","price":32.5,"stock":29,"createdAt":"2026-12-03T23:08:20.531Z"},{"id":6,"name":"Detergente 500ml","description":"Detergente líquido neutro","price":2.79,"stock":198,"createdAt":"2026-12-03T23:08:20.531Z"},{"id":7,"name":"Chocolate 90g","description":"Barra de chocolate ao leite","price":6.99,"stock":0,"createdAt":"2026-12-03T23:08:20.531Z"}],"ms":2},"errors":[],"warnings":[],"passed":true},{"id":"CT11","op":"GET /products","expectedStatus":401,"description":"Sem cabeçalho Authorization","request":{"method":"GET","url":"http://localhost:3000/products","headers":{}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"Token de autenticação não informado","requestId":"cb4cb040-1cd7-42b1-a341-56352364bc46"},"ms":2},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT12","op":"GET /products/{id}","expectedStatus":200,"description":"Produto existente (id 1)","request":{"method":"GET","url":"http://localhost:3000/products/1","headers":{"Authorization":"Bearer \u003ctoken>"}},"schema":{"type":"object","properties":{"id":{"type":"integer"},"name":{"type":"string"},"description":{"type":"string"},"price":{"type":"number"},"stock":{"type":"integer"},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":{"id":1,"name":"Arroz Integral 1kg","description":"Pacote de arroz integral tipo 1","price":8.99,"stock":98,"createdAt":"2026-12-03T23:08:20.530Z"},"ms":3},"errors":[],"warnings":[],"passed":true},{"id":"CT13","op":"GET /products/{id}","expectedStatus":400,"description":"Id não numérico","request":{"method":"GET","url":"http://localhost:3000/products/abc","headers":{"Authorization":"Bearer \u003ctoken>"}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"Id do produto deve ser um inteiro positivo","requestId":"fdc6644b-09a3-40ae-a8ad-371849924f24"},"ms":3},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT14","op":"GET /products/{id}","expectedStatus":401,"description":"Sem cabeçalho Authorization","request":{"method":"GET","url":"http://localhost:3000/products/1","headers":{}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"Token de autenticação não informado","requestId":"b642058e-7c1a-4fa0-8cdc-9a0080c2b01e"},"ms":2},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT15","op":"GET /products/{id}","expectedStatus":404,"description":"Produto inexistente (id 999999)","request":{"method":"GET","url":"http://localhost:3000/products/999999","headers":{"Authorization":"Bearer \u003ctoken>"}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":404,"contentType":"application/json; charset=utf-8","body":{"error":"Produto não encontrado","requestId":"1bbcd79e-d0dc-4e5a-a6c3-5edde1e76b8a"},"ms":3},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT16","op":"POST /purchases","expectedStatus":201,"description":"Compra válida: 1x Detergente (id 6) via PIX","request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Authorization":"Bearer \u003ctoken>","Content-Type":"application/json"},"body":{"items":[{"productId":6,"quantity":1}],"paymentMethod":"PIX"}},"schema":{"type":"object","properties":{"id":{"type":"integer"},"userId":{"type":"integer"},"items":{"type":"array","items":{"type":"object","properties":{"productId":{"type":"integer"},"productName":{"type":"string"},"unitPrice":{"type":"number"},"quantity":{"type":"integer"},"subtotal":{"type":"number"}}}},"total":{"type":"number"},"paymentMethod":{"type":"string","enum":["PIX","CREDIT_CARD","BOLETO"]},"status":{"type":"string"},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":201,"contentType":"application/json; charset=utf-8","body":{"id":4,"userId":1,"items":[{"productId":6,"productName":"Detergente 500ml","unitPrice":2.79,"quantity":1,"subtotal":2.79}],"total":2.79,"paymentMethod":"PIX","status":"CONFIRMED","createdAt":"2026-12-04T01:04:49.465Z"},"ms":4},"errors":[],"warnings":[],"passed":true},{"id":"CT17","op":"POST /purchases","expectedStatus":400,"description":"Compra sem itens e sem forma de pagamento","request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Authorization":"Bearer \u003ctoken>","Content-Type":"application/json"},"body":{}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"Dados inválidos","requestId":"f7d0d4c9-87fc-435d-a850-8254386d4cbd","details":["items é obrigatório e deve conter ao menos um produto","paymentMethod deve ser um dos valores: PIX, CREDIT_CARD, BOLETO"]},"ms":4},"errors":[],"warnings":[],"passed":true},{"id":"CT18","op":"POST /purchases","expectedStatus":401,"description":"Sem cabeçalho Authorization","request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Content-Type":"application/json"},"body":{"items":[{"productId":6,"quantity":1}],"paymentMethod":"PIX"}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"Token de autenticação não informado","requestId":"3da01cbf-e8a2-42e3-aad9-429c5e7cef8b"},"ms":3},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT19","op":"POST /purchases","expectedStatus":404,"description":"Produto inexistente (id 999999)","request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Authorization":"Bearer \u003ctoken>","Content-Type":"application/json"},"body":{"items":[{"productId":999999,"quantity":1}],"paymentMethod":"PIX"}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":404,"contentType":"application/json; charset=utf-8","body":{"error":"Produto 999999 não encontrado","requestId":"5294327e-418d-4aa3-8ab7-bffa3d1f64f7"},"ms":2},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT20","op":"POST /purchases","expectedStatus":422,"description":"Produto sem estoque (Chocolate, id 7)","request":{"method":"POST","url":"http://localhost:3000/purchases","headers":{"Authorization":"Bearer \u003ctoken>","Content-Type":"application/json"},"body":{"items":[{"productId":7,"quantity":1}],"paymentMethod":"PIX"}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":422,"contentType":"application/json; charset=utf-8","body":{"error":"Estoque insuficiente para o produto \"Chocolate 90g\" (disponível: 0, solicitado: 1)","requestId":"84727b8d-6b4d-4e4c-8d57-8efbee82a371"},"ms":3},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT21","op":"GET /purchases","expectedStatus":200,"description":"Compras do Julio","request":{"method":"GET","url":"http://localhost:3000/purchases","headers":{"Authorization":"Bearer \u003ctoken>"}},"schema":{"type":"array","items":{"type":"object","properties":{"id":{"type":"integer"},"userId":{"type":"integer"},"items":{"type":"array","items":{"type":"object","properties":{"productId":{"type":"integer"},"productName":{"type":"string"},"unitPrice":{"type":"number"},"quantity":{"type":"integer"},"subtotal":{"type":"number"}}}},"total":{"type":"number"},"paymentMethod":{"type":"string","enum":["PIX","CREDIT_CARD","BOLETO"]},"status":{"type":"string"},"createdAt":{"type":"string","format":"date-time"}}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":[{"id":1,"userId":1,"items":[{"productId":1,"productName":"Arroz Integral 1kg","unitPrice":8.99,"quantity":2,"subtotal":17.98},{"productId":3,"productName":"Café Torrado 500g","unitPrice":18.9,"quantity":1,"subtotal":18.9}],"total":36.88,"paymentMethod":"PIX","status":"CONFIRMED","createdAt":"2026-12-03T23:08:20.532Z"},{"id":2,"userId":1,"items":[{"productId":5,"productName":"Azeite Extra Virgem 500ml","unitPrice":32.5,"quantity":1,"subtotal":32.5}],"total":32.5,"paymentMethod":"CREDIT_CARD","status":"CONFIRMED","createdAt":"2026-12-03T23:08:20.532Z"},{"id":4,"userId":1,"items":[{"productId":6,"productName":"Detergente 500ml","unitPrice":2.79,"quantity":1,"subtotal":2.79}],"total":2.79,"paymentMethod":"PIX","status":"CONFIRMED","createdAt":"2026-12-04T01:04:49.465Z"}],"ms":2},"errors":[],"warnings":[],"passed":true},{"id":"CT22","op":"GET /purchases","expectedStatus":401,"description":"Sem cabeçalho Authorization","request":{"method":"GET","url":"http://localhost:3000/purchases","headers":{}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"Token de autenticação não informado","requestId":"55106d1b-d09f-4210-a3c4-e8063bdbef67"},"ms":2},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT23","op":"GET /purchases/{id}","expectedStatus":200,"description":"Compra existente do Julio (id 1)","request":{"method":"GET","url":"http://localhost:3000/purchases/1","headers":{"Authorization":"Bearer \u003ctoken>"}},"schema":{"type":"object","properties":{"id":{"type":"integer"},"userId":{"type":"integer"},"items":{"type":"array","items":{"type":"object","properties":{"productId":{"type":"integer"},"productName":{"type":"string"},"unitPrice":{"type":"number"},"quantity":{"type":"integer"},"subtotal":{"type":"number"}}}},"total":{"type":"number"},"paymentMethod":{"type":"string","enum":["PIX","CREDIT_CARD","BOLETO"]},"status":{"type":"string"},"createdAt":{"type":"string","format":"date-time"}}},"response":{"status":200,"contentType":"application/json; charset=utf-8","body":{"id":1,"userId":1,"items":[{"productId":1,"productName":"Arroz Integral 1kg","unitPrice":8.99,"quantity":2,"subtotal":17.98},{"productId":3,"productName":"Café Torrado 500g","unitPrice":18.9,"quantity":1,"subtotal":18.9}],"total":36.88,"paymentMethod":"PIX","status":"CONFIRMED","createdAt":"2026-12-03T23:08:20.532Z"},"ms":3},"errors":[],"warnings":[],"passed":true},{"id":"CT24","op":"GET /purchases/{id}","expectedStatus":400,"description":"Id não numérico","request":{"method":"GET","url":"http://localhost:3000/purchases/abc","headers":{"Authorization":"Bearer \u003ctoken>"}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":400,"contentType":"application/json; charset=utf-8","body":{"error":"Id da compra deve ser um inteiro positivo","requestId":"300dcaae-56a3-41a4-aee2-f55752796a31"},"ms":4},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT25","op":"GET /purchases/{id}","expectedStatus":401,"description":"Sem cabeçalho Authorization","request":{"method":"GET","url":"http://localhost:3000/purchases/1","headers":{}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":401,"contentType":"application/json; charset=utf-8","body":{"error":"Token de autenticação não informado","requestId":"ec7a7056-0c4f-4efe-b416-b89802293afe"},"ms":2},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true},{"id":"CT26","op":"GET /purchases/{id}","expectedStatus":404,"description":"Compra inexistente (id 999999)","request":{"method":"GET","url":"http://localhost:3000/purchases/999999","headers":{"Authorization":"Bearer \u003ctoken>"}},"schema":{"type":"object","properties":{"error":{"type":"string"},"details":{"type":"array","items":{"type":"string"}},"requestId":{"type":"string"}}},"response":{"status":404,"contentType":"application/json; charset=utf-8","body":{"error":"Compra não encontrada","requestId":"1a57e702-31fa-4359-8663-5284aba67b85"},"ms":2},"errors":[],"warnings":["$: propriedade documentada \"details\" ausente na resposta"],"passed":true}],"naoExecutados":[{"id":"CT27","method":"GET","rota":"/health","status":503,"descricao":"API com problemas","motivo":"Exigiria derrubar o banco em memória ou alterar a aplicação, o que está fora do escopo do teste.","op":"GET /health","schema":{"type":"object","properties":{"status":{"type":"string","enum":["UP","DOWN"]},"timestamp":{"type":"string","format":"date-time"},"startedAt":{"type":"string","format":"date-time"},"uptimeSeconds":{"type":"integer"},"checks":{"type":"object","properties":{"database":{"type":"object","properties":{"status":{"type":"string"},"users":{"type":"integer"},"products":{"type":"integer"},"purchases":{"type":"integer"}}},"memory":{"type":"object","properties":{"rssMB":{"type":"number"},"heapUsedMB":{"type":"number"}}}}}}}}],"analiseContrato":[{"schema":"Health","problema":"não declara \"required\": um objeto vazio seria aceito"},{"schema":"Health","problema":"não declara \"additionalProperties\": false: campos extras seriam aceitos"},{"schema":"User","problema":"não declara \"required\": um objeto vazio seria aceito"},{"schema":"User","problema":"não declara \"additionalProperties\": false: campos extras seriam aceitos"},{"schema":"Error","problema":"não declara \"required\": um objeto vazio seria aceito"},{"schema":"Error","problema":"não declara \"additionalProperties\": false: campos extras seriam aceitos"},{"schema":"LoginResponse","problema":"não declara \"required\": um objeto vazio seria aceito"},{"schema":"LoginResponse","problema":"não declara \"additionalProperties\": false: campos extras seriam aceitos"},{"schema":"Product","problema":"não declara \"required\": um objeto vazio seria aceito"},{"schema":"Product","problema":"não declara \"additionalProperties\": false: campos extras seriam aceitos"},{"schema":"Purchase","problema":"não declara \"required\": um objeto vazio seria aceito"},{"schema":"Purchase","problema":"não declara \"additionalProperties\": false: campos extras seriam aceitos"}],"achados":[{"titulo":"Respostas de erro sem o campo details, contrariando o README","texto":"O schema Error documenta details (array de strings) e o README afirma que todas as respostas de erro seguem o formato { error, details, requestId }. Em 14 dos 16 casos de erro a API devolve apenas error e requestId. Só os 400 de validação de corpo (CT03, CT06, CT17) trazem details. Como details não está em required, o schema aceita a ausência, mas a documentação do projeto promete o campo.","casos":["CT04","CT07","CT09","CT11","CT13","CT14","CT15","CT18","CT19","CT20","CT22","CT24","CT25","CT26"],"destaque":true},{"titulo":"400 por id inválido sem a lista de erros em details","texto":"O README diz que o 400 traz a lista de erros em details. Nos 400 provocados por id não numérico no path (GET /products/abc e GET /purchases/abc) o corpo vem só com error e requestId.","casos":["CT13","CT24"],"destaque":true},{"titulo":"Schemas de resposta sem required","texto":"Nenhum schema de resposta usado (Purchase, Product, User, LoginResponse, Health, Error) declara required. Um objeto vazio {} seria considerado conforme, então a validação de schema não consegue detectar a falta de campos essenciais como id, total, items ou token. Todas as respostas recebidas trouxeram os campos documentados, mas o contrato não as protege.","casos":["CT01","CT02","CT05","CT08","CT10","CT12","CT16","CT21","CT23"],"destaque":true},{"titulo":"Schemas aceitam campos extras","texto":"Nenhum schema declara additionalProperties: false. Campos não documentados seriam aceitos sem aviso. Na execução não apareceu nenhum campo extra.","casos":[]},{"titulo":"Purchase.status sem enum","texto":"O campo status da compra é só string (exemplo CONFIRMED). Sem enum, qualquer valor seria aceito pela validação; o único valor observado foi CONFIRMED (CT16, CT21, CT23).","casos":["CT16","CT21","CT23"]},{"titulo":"GET /health 503 não verificado","texto":"O status 503 documentado para /health só ocorre com o banco fora do ar, o que exigiria alterar a aplicação. O caso foi registrado como não executado.","casos":["CT27"]}],"titulo":"As 26 respostas testadas seguem o JSON Schema do Swagger"};
+const esc = (v) => String(v ?? '').replace(/[&<>"']/g, (c) => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const pj = (v) => typeof v === 'string' ? v : JSON.stringify(v, null, 2);
+const cls = (r) => r.na ? 'na' : !r.passed ? 'bad' : r.warnings.length ? 'wn' : 'ok';
+const label = (r) => r.na ? 'Não executado' : !r.passed ? 'Não conforme' : r.warnings.length ? 'Com aviso' : 'Conforme';
+const R = D.resultados;
+const NA = (D.naoExecutados || []).map((n) => ({...n, na: true, expectedStatus: n.status, description: n.descricao || ''}));
+const all = [...R, ...NA];
+const m = D.meta;
+
+document.getElementById('titulo').textContent = D.titulo;
+document.getElementById('meta').textContent = [m.funcionalidade && ('Funcionalidade: ' + m.funcionalidade), (m.api || 'API') + (m.versaoApi ? ' ' + m.versaoApi : '') + ' em ' + m.url, 'Especificação: ' + m.swagger + ' (' + m.especificacao + ')', 'Executado em ' + new Date(m.executadoEm).toLocaleString('pt-BR')].filter(Boolean).join(' · ');
+document.getElementById('foot').textContent = 'Relatório gerado pelo skill testar-json-schema-de-apis · ' + m.url;
+const nOk = R.filter((r) => r.passed).length, nBad = R.length - nOk, nWn = R.filter((r) => r.passed && r.warnings.length).length;
+document.getElementById('figs').innerHTML = [
+  [nOk + '/' + R.length, 'respostas conformes', ''],
+  [nBad, 'não conformes', nBad ? 'bad' : ''],
+  [nWn, 'conformes com aviso', nWn ? 'att' : ''],
+  [NA.length, NA.length === 1 ? 'combinação não executada' : 'combinações não executadas', '']
+].map(([b, s, c]) => `<div class="fg ${c}"><b>${esc(b)}</b><span>${esc(s)}</span></div>`).join('');
+
+const ops = [...new Set(all.map((r) => r.op))];
+const codes = [...new Set(all.map((r) => r.expectedStatus))].sort((a, b) => a - b);
+document.getElementById('mx').innerHTML = '<thead><tr><th scope="col">Operação</th>' + codes.map((c) => `<th scope="col">${esc(c)}</th>`).join('') + '</tr></thead><tbody>' +
+  ops.map((o) => '<tr><td><code>' + esc(o) + '</code></td>' + codes.map((c) => {
+    const rs = all.filter((x) => x.op === o && x.expectedStatus === c);
+    return '<td>' + rs.map((r) => `<a class="chip ${cls(r)}" href="#c-${esc(r.id)}" title="${esc(r.id + ': ' + r.description + ' — ' + label(r))}">${esc(r.id)}</a>`).join(' ') + '</td>';
+  }).join('') + '</tr>').join('') + '</tbody>';
+
+const A = D.achados || [];
+document.getElementById('find').innerHTML = A.length
+  ? A.map((a) => `<article class="${a.destaque ? 'hot' : ''}"><h3>${esc(a.titulo)}</h3><p>${esc(a.texto)}</p>${a.casos && a.casos.length ? `<p class="cs">Casos: ${a.casos.map((c) => `<a href="#c-${esc(c)}">${esc(c)}</a>`).join(', ')}</p>` : ''}</article>`).join('')
+  : `<article><h3>${nBad ? 'Veja os erros em cada caso' : 'Nenhum erro de schema'}</h3><p>${nBad ? 'Os casos não conformes estão marcados em vermelho na matriz.' : 'Nenhuma resposta violou o schema documentado.'}</p></article>`;
+
+const C = D.analiseContrato || [];
+document.getElementById('ct').innerHTML = C.length
+  ? '<thead><tr><th>Schema / operação</th><th>Observação</th></tr></thead><tbody>' + C.map((c) => `<tr><td><code>${esc(c.schema || (c.operacao + ' ' + c.status))}</code></td><td>${esc(c.problema)}</td></tr>`).join('') + '</tbody>'
+  : '<tbody><tr><td>Nenhuma fragilidade encontrada nos schemas de resposta.</td></tr></tbody>';
+
+const reqText = (q) => q.method + ' ' + q.url + '\n' + Object.entries(q.headers || {}).map(([k, v]) => k + ': ' + v).join('\n') + (q.body !== undefined && q.body !== null ? '\n\n' + pj(q.body) : '');
+const blk = (t, txt, full) => `<div class="blk${full ? ' full' : ''}"><h4>${esc(t)}<button type="button" data-copy>Copiar</button></h4><pre>${esc(txt)}</pre></div>`;
+const sum = (r, extra) => `<summary><span class="id">${esc(r.id)}</span><span><code>${esc(r.op)}</code> → ${esc(r.expectedStatus)}<span class="ds">${esc(r.description)}${extra}</span></span><span class="chip ${cls(r)}">${label(r)}</span></summary>`;
+document.getElementById('cases').innerHTML = all.map((r) => {
+  if (r.na) return `<details class="case" id="c-${esc(r.id)}" data-k="na">${sum(r, '')}<div class="body">
+    ${blk('1) Requisição que seria enviada', r.method.toUpperCase() + ' ' + m.url + (r.url || r.rota), true)}
+    ${r.schema ? blk('2) JSON Schema esperado (status ' + r.status + ')', pj(r.schema), true) : '<div class="blk full"><h4>2) JSON Schema esperado</h4><p>Sem schema documentado.</p></div>'}
+    <div class="blk full"><h4>3) JSON recebido</h4><p>Não se aplica.</p></div>
+    <div class="blk full"><h4>4) Possíveis erros identificados</h4><p>${esc(r.motivo || 'Cenário não pôde ser provocado.')}</p></div></div></details>`;
+  const iss = r.errors.length || r.warnings.length
+    ? '<ul class="issues">' + r.errors.map((e) => `<li class="e">Erro: ${esc(e)}</li>`).join('') + r.warnings.map((w) => `<li class="w">Aviso: ${esc(w.replace(/^\$: /, ''))} (o schema permite)</li>`).join('') + '</ul>'
+    : '<p>Nenhum.</p>';
+  return `<details class="case" id="c-${esc(r.id)}" data-k="${cls(r)}">${sum(r, ' · recebido ' + (r.response.status ?? '—'))}<div class="body">
+    ${blk('1) Requisição enviada', reqText(r.request), true)}
+    ${blk('2) JSON Schema esperado (status ' + r.expectedStatus + ')', r.schema ? pj(r.schema) : '(sem schema documentado)')}
+    ${blk('3) JSON recebido (status ' + (r.response.status ?? '—') + ')', pj(r.response.body))}
+    <div class="blk full"><h4>4) Possíveis erros identificados</h4>${iss}</div></div></details>`;
+}).join('');
+
+const openHash = () => { const id = location.hash.slice(1); const d = id && document.getElementById(id); if (d && d.tagName === 'DETAILS') { d.open = true; d.scrollIntoView({block: 'start'}); } };
+window.addEventListener('hashchange', openHash);
+openHash();
+
+const btns = [...document.querySelectorAll('.tools button')];
+let opened = false;
+btns.forEach((b) => b.addEventListener('click', () => {
+  const f = b.dataset.f;
+  const cases = [...document.querySelectorAll('details.case')];
+  if (f === 'open') { opened = !opened; cases.forEach((d) => { if (d.style.display !== 'none') d.open = opened; }); b.textContent = opened ? 'Fechar todos' : 'Abrir todos'; b.setAttribute('aria-pressed', String(opened)); return; }
+  btns.filter((x) => x.dataset.f !== 'open').forEach((x) => x.setAttribute('aria-pressed', String(x === b)));
+  cases.forEach((d) => { d.style.display = f === 'all' || d.dataset.k === f ? '' : 'none'; });
+}));
+
+document.getElementById('cases').addEventListener('click', async (e) => {
+  const b = e.target.closest('[data-copy]');
+  if (!b) return;
+  try { await navigator.clipboard.writeText(b.closest('.blk').querySelector('pre').textContent); b.textContent = 'Copiado'; }
+  catch { b.textContent = 'Indisponível'; }
+  setTimeout(() => { b.textContent = 'Copiar'; }, 1500);
+});
+}
+</script>
+</body>
+</html>

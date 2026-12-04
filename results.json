@@ -1,0 +1,1560 @@
+[
+  {
+    "id": "CT01",
+    "op": "GET /health",
+    "expectedStatus": 200,
+    "description": "API saudável",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/health",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "enum": [
+            "UP",
+            "DOWN"
+          ]
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "startedAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "uptimeSeconds": {
+          "type": "integer"
+        },
+        "checks": {
+          "type": "object",
+          "properties": {
+            "database": {
+              "type": "object",
+              "properties": {
+                "status": {
+                  "type": "string"
+                },
+                "users": {
+                  "type": "integer"
+                },
+                "products": {
+                  "type": "integer"
+                },
+                "purchases": {
+                  "type": "integer"
+                }
+              }
+            },
+            "memory": {
+              "type": "object",
+              "properties": {
+                "rssMB": {
+                  "type": "number"
+                },
+                "heapUsedMB": {
+                  "type": "number"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "status": "UP",
+        "timestamp": "2026-12-03T00:39:09.682Z",
+        "startedAt": "2026-12-03T00:36:21.646Z",
+        "uptimeSeconds": 168,
+        "checks": {
+          "database": {
+            "status": "UP",
+            "users": 4,
+            "products": 7,
+            "purchases": 4
+          },
+          "memory": {
+            "rssMB": 54.28,
+            "heapUsedMB": 10.33
+          }
+        }
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT02",
+    "op": "POST /users/register",
+    "expectedStatus": 201,
+    "description": "Cadastro com dados válidos",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/users/register",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Ana Pereira",
+        "email": "ana.1796258349680@compras.com",
+        "password": "123456"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 5,
+        "name": "Ana Pereira",
+        "email": "ana.1796258349680@compras.com",
+        "createdAt": "2026-12-03T00:39:09.756Z"
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT03",
+    "op": "POST /users/register",
+    "expectedStatus": 400,
+    "description": "Cadastro com dados inválidos",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/users/register",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "A",
+        "email": "email-invalido",
+        "password": "1"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Dados inválidos",
+        "requestId": "25bc1855-deae-4110-9b60-28b06cd56452",
+        "details": [
+          "name é obrigatório e deve ter ao menos 2 caracteres",
+          "email é obrigatório e deve ser válido",
+          "password é obrigatório e deve ter ao menos 6 caracteres"
+        ]
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT04",
+    "op": "POST /users/register",
+    "expectedStatus": 409,
+    "description": "Cadastro com email já existente",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/users/register",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "name": "Julio de Lima",
+        "email": "julio@compras.com",
+        "password": "123456"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 409,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Email já cadastrado",
+        "requestId": "09f0b939-8340-4f2d-b128-216760f950dd"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT05",
+    "op": "POST /users/login",
+    "expectedStatus": 200,
+    "description": "Login com credenciais válidas",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/users/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "julio@compras.com",
+        "password": "123456"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "token": {
+          "type": "string"
+        },
+        "tokenType": {
+          "type": "string"
+        },
+        "expiresIn": {
+          "type": "string"
+        },
+        "user": {
+          "type": "object",
+          "properties": {
+            "id": {
+              "type": "integer"
+            },
+            "name": {
+              "type": "string"
+            },
+            "email": {
+              "type": "string"
+            },
+            "createdAt": {
+              "type": "string",
+              "format": "date-time"
+            }
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOjEsImVtYWlsIjoianVsaW9AY29tcHJhcy5jb20iLCJuYW1lIjoiSnVsaW8gZGUgTGltYSIsImlhdCI6MTc5NjI1ODM0OSwiZXhwIjoxNzk2MjYxOTQ5fQ.PZGWhY6TMc7aDeCzVxhS9XqHzl70VbOcVw6wh3wm52I",
+        "tokenType": "Bearer",
+        "expiresIn": "1h",
+        "user": {
+          "id": 1,
+          "name": "Julio de Lima",
+          "email": "julio@compras.com",
+          "createdAt": "2026-12-03T00:36:21.864Z"
+        }
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT06",
+    "op": "POST /users/login",
+    "expectedStatus": 400,
+    "description": "Login sem campos obrigatórios",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/users/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Dados inválidos",
+        "requestId": "89265817-f9fc-4646-95fa-87b36dd859d3",
+        "details": [
+          "email é obrigatório",
+          "password é obrigatório"
+        ]
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT07",
+    "op": "POST /users/login",
+    "expectedStatus": 401,
+    "description": "Login com senha incorreta",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/users/login",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "email": "julio@compras.com",
+        "password": "senhaerrada"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Email ou senha inválidos",
+        "requestId": "6820de36-3193-4d43-aa76-8d695311f3fb"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT08",
+    "op": "GET /users/me",
+    "expectedStatus": 200,
+    "description": "Usuário autenticado",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/users/me",
+      "headers": {
+        "Authorization": "Bearer <token JWT>"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "email": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 1,
+        "name": "Julio de Lima",
+        "email": "julio@compras.com",
+        "createdAt": "2026-12-03T00:36:21.864Z"
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT09",
+    "op": "GET /users/me",
+    "expectedStatus": 401,
+    "description": "Sem token",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/users/me",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token de autenticação não informado",
+        "requestId": "ea4ae1f4-a356-443a-bb65-768431554695"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT10",
+    "op": "GET /products",
+    "expectedStatus": 200,
+    "description": "Lista de produtos",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products",
+      "headers": {
+        "Authorization": "Bearer <token JWT>"
+      }
+    },
+    "schema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "name": {
+            "type": "string"
+          },
+          "description": {
+            "type": "string"
+          },
+          "price": {
+            "type": "number"
+          },
+          "stock": {
+            "type": "integer"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": [
+        {
+          "id": 1,
+          "name": "Arroz Integral 1kg",
+          "description": "Pacote de arroz integral tipo 1",
+          "price": 8.99,
+          "stock": 97,
+          "createdAt": "2026-12-03T00:36:22.010Z"
+        },
+        {
+          "id": 2,
+          "name": "Feijão Carioca 1kg",
+          "description": "Pacote de feijão carioca tipo 1",
+          "price": 7.49,
+          "stock": 77,
+          "createdAt": "2026-12-03T00:36:22.013Z"
+        },
+        {
+          "id": 3,
+          "name": "Café Torrado 500g",
+          "description": "Café torrado e moído tradicional",
+          "price": 18.9,
+          "stock": 48,
+          "createdAt": "2026-12-03T00:36:22.013Z"
+        },
+        {
+          "id": 4,
+          "name": "Leite Integral 1L",
+          "description": "Caixa de leite integral UHT",
+          "price": 5.29,
+          "stock": 114,
+          "createdAt": "2026-12-03T00:36:22.013Z"
+        },
+        {
+          "id": 5,
+          "name": "Azeite Extra Virgem 500ml",
+          "description": "Azeite de oliva extra virgem",
+          "price": 32.5,
+          "stock": 29,
+          "createdAt": "2026-12-03T00:36:22.013Z"
+        },
+        {
+          "id": 6,
+          "name": "Detergente 500ml",
+          "description": "Detergente líquido neutro",
+          "price": 2.79,
+          "stock": 198,
+          "createdAt": "2026-12-03T00:36:22.013Z"
+        },
+        {
+          "id": 7,
+          "name": "Chocolate 90g",
+          "description": "Barra de chocolate ao leite",
+          "price": 6.99,
+          "stock": 0,
+          "createdAt": "2026-12-03T00:36:22.014Z"
+        }
+      ]
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT11",
+    "op": "GET /products",
+    "expectedStatus": 401,
+    "description": "Sem token",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token de autenticação não informado",
+        "requestId": "6f9a2eb0-a640-43f0-9b2d-334918d8cc26"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT12",
+    "op": "GET /products/{id}",
+    "expectedStatus": 200,
+    "description": "Produto existente (id 1)",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products/1",
+      "headers": {
+        "Authorization": "Bearer <token JWT>"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "name": {
+          "type": "string"
+        },
+        "description": {
+          "type": "string"
+        },
+        "price": {
+          "type": "number"
+        },
+        "stock": {
+          "type": "integer"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 1,
+        "name": "Arroz Integral 1kg",
+        "description": "Pacote de arroz integral tipo 1",
+        "price": 8.99,
+        "stock": 97,
+        "createdAt": "2026-12-03T00:36:22.010Z"
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT13",
+    "op": "GET /products/{id}",
+    "expectedStatus": 400,
+    "description": "Id inválido (abc)",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products/abc",
+      "headers": {
+        "Authorization": "Bearer <token JWT>"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Id do produto deve ser um inteiro positivo",
+        "requestId": "ff831edb-57b4-4195-886b-616b25d38f47"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT14",
+    "op": "GET /products/{id}",
+    "expectedStatus": 401,
+    "description": "Sem token",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products/1",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token de autenticação não informado",
+        "requestId": "ef4e3512-0e3c-4ad1-b8a8-37f24ad8c276"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT15",
+    "op": "GET /products/{id}",
+    "expectedStatus": 404,
+    "description": "Produto inexistente (id 999)",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/products/999",
+      "headers": {
+        "Authorization": "Bearer <token JWT>"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Produto não encontrado",
+        "requestId": "8b2bd4f7-9226-4935-abab-4d09c28de7b7"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT16",
+    "op": "POST /purchases",
+    "expectedStatus": 201,
+    "description": "Compra válida",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Authorization": "Bearer <token JWT>",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 1,
+            "quantity": 1
+          },
+          {
+            "productId": 3,
+            "quantity": 1
+          }
+        ],
+        "paymentMethod": "PIX"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "userId": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {
+                "type": "integer"
+              },
+              "productName": {
+                "type": "string"
+              },
+              "unitPrice": {
+                "type": "number"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "subtotal": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": [
+            "PIX",
+            "CREDIT_CARD",
+            "BOLETO"
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 201,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 5,
+        "userId": 1,
+        "items": [
+          {
+            "productId": 1,
+            "productName": "Arroz Integral 1kg",
+            "unitPrice": 8.99,
+            "quantity": 1,
+            "subtotal": 8.99
+          },
+          {
+            "productId": 3,
+            "productName": "Café Torrado 500g",
+            "unitPrice": 18.9,
+            "quantity": 1,
+            "subtotal": 18.9
+          }
+        ],
+        "total": 27.89,
+        "paymentMethod": "PIX",
+        "status": "CONFIRMED",
+        "createdAt": "2026-12-03T00:39:09.927Z"
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT17",
+    "op": "POST /purchases",
+    "expectedStatus": 400,
+    "description": "Compra com dados inválidos",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Authorization": "Bearer <token JWT>",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [],
+        "paymentMethod": "DINHEIRO"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Dados inválidos",
+        "requestId": "9ba62f5e-2434-4e1b-937e-b414f743af62",
+        "details": [
+          "items é obrigatório e deve conter ao menos um produto",
+          "paymentMethod deve ser um dos valores: PIX, CREDIT_CARD, BOLETO"
+        ]
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT18",
+    "op": "POST /purchases",
+    "expectedStatus": 401,
+    "description": "Sem token",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 1,
+            "quantity": 1
+          }
+        ],
+        "paymentMethod": "PIX"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token de autenticação não informado",
+        "requestId": "ddec1528-a0ad-425a-bf5d-8bb5b4fefbd8"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT19",
+    "op": "POST /purchases",
+    "expectedStatus": 404,
+    "description": "Produto inexistente",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Authorization": "Bearer <token JWT>",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 999,
+            "quantity": 1
+          }
+        ],
+        "paymentMethod": "PIX"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Produto 999 não encontrado",
+        "requestId": "f30cfac1-e04c-4dce-bf8b-a3d1f761b5fc"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT20",
+    "op": "POST /purchases",
+    "expectedStatus": 422,
+    "description": "Estoque insuficiente (produto 7)",
+    "request": {
+      "method": "POST",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Authorization": "Bearer <token JWT>",
+        "Content-Type": "application/json"
+      },
+      "body": {
+        "items": [
+          {
+            "productId": 7,
+            "quantity": 1
+          }
+        ],
+        "paymentMethod": "PIX"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 422,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Estoque insuficiente para o produto \"Chocolate 90g\" (disponível: 0, solicitado: 1)",
+        "requestId": "ef1d4100-a9da-40b4-a83c-056e129de6f3"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT21",
+    "op": "GET /purchases",
+    "expectedStatus": 200,
+    "description": "Compras do usuário (Julio)",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases",
+      "headers": {
+        "Authorization": "Bearer <token JWT>"
+      }
+    },
+    "schema": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "integer"
+          },
+          "userId": {
+            "type": "integer"
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "productId": {
+                  "type": "integer"
+                },
+                "productName": {
+                  "type": "string"
+                },
+                "unitPrice": {
+                  "type": "number"
+                },
+                "quantity": {
+                  "type": "integer"
+                },
+                "subtotal": {
+                  "type": "number"
+                }
+              }
+            }
+          },
+          "total": {
+            "type": "number"
+          },
+          "paymentMethod": {
+            "type": "string",
+            "enum": [
+              "PIX",
+              "CREDIT_CARD",
+              "BOLETO"
+            ]
+          },
+          "status": {
+            "type": "string"
+          },
+          "createdAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": [
+        {
+          "id": 1,
+          "userId": 1,
+          "items": [
+            {
+              "productId": 1,
+              "productName": "Arroz Integral 1kg",
+              "unitPrice": 8.99,
+              "quantity": 2,
+              "subtotal": 17.98
+            },
+            {
+              "productId": 3,
+              "productName": "Café Torrado 500g",
+              "unitPrice": 18.9,
+              "quantity": 1,
+              "subtotal": 18.9
+            }
+          ],
+          "total": 36.88,
+          "paymentMethod": "PIX",
+          "status": "CONFIRMED",
+          "createdAt": "2026-12-03T00:36:22.014Z"
+        },
+        {
+          "id": 2,
+          "userId": 1,
+          "items": [
+            {
+              "productId": 5,
+              "productName": "Azeite Extra Virgem 500ml",
+              "unitPrice": 32.5,
+              "quantity": 1,
+              "subtotal": 32.5
+            }
+          ],
+          "total": 32.5,
+          "paymentMethod": "CREDIT_CARD",
+          "status": "CONFIRMED",
+          "createdAt": "2026-12-03T00:36:22.014Z"
+        },
+        {
+          "id": 4,
+          "userId": 1,
+          "items": [
+            {
+              "productId": 1,
+              "productName": "Arroz Integral 1kg",
+              "unitPrice": 8.99,
+              "quantity": 1,
+              "subtotal": 8.99
+            },
+            {
+              "productId": 3,
+              "productName": "Café Torrado 500g",
+              "unitPrice": 18.9,
+              "quantity": 1,
+              "subtotal": 18.9
+            }
+          ],
+          "total": 27.89,
+          "paymentMethod": "PIX",
+          "status": "CONFIRMED",
+          "createdAt": "2026-12-03T00:37:06.805Z"
+        },
+        {
+          "id": 5,
+          "userId": 1,
+          "items": [
+            {
+              "productId": 1,
+              "productName": "Arroz Integral 1kg",
+              "unitPrice": 8.99,
+              "quantity": 1,
+              "subtotal": 8.99
+            },
+            {
+              "productId": 3,
+              "productName": "Café Torrado 500g",
+              "unitPrice": 18.9,
+              "quantity": 1,
+              "subtotal": 18.9
+            }
+          ],
+          "total": 27.89,
+          "paymentMethod": "PIX",
+          "status": "CONFIRMED",
+          "createdAt": "2026-12-03T00:39:09.927Z"
+        }
+      ]
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT22",
+    "op": "GET /purchases",
+    "expectedStatus": 401,
+    "description": "Sem token",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token de autenticação não informado",
+        "requestId": "d2ee64be-45c7-4629-ad74-915be510ec79"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT23",
+    "op": "GET /purchases/{id}",
+    "expectedStatus": 200,
+    "description": "Compra do próprio usuário (id 1)",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases/1",
+      "headers": {
+        "Authorization": "Bearer <token JWT>"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "integer"
+        },
+        "userId": {
+          "type": "integer"
+        },
+        "items": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "productId": {
+                "type": "integer"
+              },
+              "productName": {
+                "type": "string"
+              },
+              "unitPrice": {
+                "type": "number"
+              },
+              "quantity": {
+                "type": "integer"
+              },
+              "subtotal": {
+                "type": "number"
+              }
+            }
+          }
+        },
+        "total": {
+          "type": "number"
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": [
+            "PIX",
+            "CREDIT_CARD",
+            "BOLETO"
+          ]
+        },
+        "status": {
+          "type": "string"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      }
+    },
+    "response": {
+      "status": 200,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "id": 1,
+        "userId": 1,
+        "items": [
+          {
+            "productId": 1,
+            "productName": "Arroz Integral 1kg",
+            "unitPrice": 8.99,
+            "quantity": 2,
+            "subtotal": 17.98
+          },
+          {
+            "productId": 3,
+            "productName": "Café Torrado 500g",
+            "unitPrice": 18.9,
+            "quantity": 1,
+            "subtotal": 18.9
+          }
+        ],
+        "total": 36.88,
+        "paymentMethod": "PIX",
+        "status": "CONFIRMED",
+        "createdAt": "2026-12-03T00:36:22.014Z"
+      }
+    },
+    "errors": [],
+    "warnings": [],
+    "passed": true
+  },
+  {
+    "id": "CT24",
+    "op": "GET /purchases/{id}",
+    "expectedStatus": 400,
+    "description": "Id inválido (abc)",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases/abc",
+      "headers": {
+        "Authorization": "Bearer <token JWT>"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 400,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Id da compra deve ser um inteiro positivo",
+        "requestId": "5cd1d6ef-6a8b-4beb-984e-93aedb873b3b"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT25",
+    "op": "GET /purchases/{id}",
+    "expectedStatus": 401,
+    "description": "Sem token",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases/1",
+      "headers": {}
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 401,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Token de autenticação não informado",
+        "requestId": "252d0976-ff40-4779-8682-2c6a74127c72"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  },
+  {
+    "id": "CT26",
+    "op": "GET /purchases/{id}",
+    "expectedStatus": 404,
+    "description": "Compra inexistente (id 999)",
+    "request": {
+      "method": "GET",
+      "url": "http://localhost:3000/purchases/999",
+      "headers": {
+        "Authorization": "Bearer <token JWT>"
+      }
+    },
+    "schema": {
+      "type": "object",
+      "properties": {
+        "error": {
+          "type": "string"
+        },
+        "details": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "requestId": {
+          "type": "string"
+        }
+      }
+    },
+    "response": {
+      "status": 404,
+      "contentType": "application/json; charset=utf-8",
+      "body": {
+        "error": "Compra não encontrada",
+        "requestId": "0e433e03-e765-4048-8ab7-2b2c04fc7c8c"
+      }
+    },
+    "errors": [],
+    "warnings": [
+      "$: propriedade documentada \"details\" ausente na resposta"
+    ],
+    "passed": true
+  }
+]
