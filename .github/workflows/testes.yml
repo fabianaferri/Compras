@@ -1,0 +1,75 @@
+name: Testes automatizados da API
+
+# Executa sempre que um pull request para a main é aberto,
+# reaberto ou recebe novos commits (synchronize).
+on:
+  pull_request:
+    branches:
+      - main
+    types: [opened, synchronize, reopened]
+
+jobs:
+  testes:
+    name: Testes da API
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+
+    env:
+      PORT: 3000
+      BASE_URL: http://localhost:3000
+      # Credenciais do usuário de teste carregado pelo seed (src/database/seed.js)
+      USER_EMAIL: julio@compras.com
+      USER_PASSWORD: '123456'
+      LOG_TO_FILE: 'false'
+
+    steps:
+      # 1) Clona o projeto
+      - name: Clonar o projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      # 2) Instala as dependências
+      - name: Instalar dependências
+        run: npm ci
+
+      # 3) Inicia a API em segundo plano
+      - name: Iniciar a API
+        run: |
+          nohup npm start > api.log 2>&1 &
+          echo "API iniciada em segundo plano"
+
+      # 4) Confere a cada 1 segundo se a API está de pé (endpoint /health)
+      - name: Aguardar a API ficar disponível
+        run: |
+          for tentativa in $(seq 1 60); do
+            if curl --silent --fail "$BASE_URL/health" > /dev/null; then
+              echo "API disponível após $tentativa tentativa(s)"
+              exit 0
+            fi
+            echo "Tentativa $tentativa: API ainda não respondeu, aguardando 1 segundo..."
+            sleep 1
+          done
+          echo "A API não ficou disponível em 60 segundos"
+          cat api.log
+          exit 1
+
+      # 5) Executa os testes (se falharem, a pipeline falha)
+      - name: Executar os testes
+        run: npm test
+
+      - name: Publicar relatório dos testes
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorio-testes
+          path: reports/
+          if-no-files-found: ignore
+
+      - name: Exibir log da API em caso de falha
+        if: failure()
+        run: cat api.log
