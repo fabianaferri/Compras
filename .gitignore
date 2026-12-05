@@ -2,3 +2,5 @@ node_modules/
 logs/
 .env
 reports/
+relatorios/
+relatorio-json-schema.*
